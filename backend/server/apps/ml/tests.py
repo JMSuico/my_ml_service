@@ -9,26 +9,31 @@ from apps.ml.registry import MLRegistry
 class MLTests(TestCase):
     def test_rf_algorithm(self):
         input_data = {
-            "age": 37,
-            "workclass": "Private",
-            "fnlwgt": 34146,
-            "education": "HS-grad",
-            "education-num": 9,
-            "marital-status": "Married-civ-spouse",
-            "occupation": "Craft-repair",
-            "relationship": "Husband",
-            "race": "White",
-            "sex": "Male",
-            "capital-gain": 0,
-            "capital-loss": 0,
-            "hours-per-week": 68,
-            "native-country": "United-States",
+            "Hours_Studied": 8,
+            "Attendance": 62,
+            "Parental_Involvement": "Low",
+            "Access_to_Resources": "Low",
+            "Extracurricular_Activities": "No",
+            "Sleep_Hours": 5,
+            "Previous_Scores": 55,
+            "Motivation_Level": "Low",
+            "Internet_Access": "No",
+            "Tutoring_Sessions": 0,
+            "Family_Income": "Low",
+            "Teacher_Quality": "Low",
+            "School_Type": "Public",
+            "Peer_Influence": "Negative",
+            "Physical_Activity": 1,
+            "Learning_Disabilities": "Yes",
+            "Parental_Education_Level": "High School",
+            "Distance_from_Home": "Far",
+            "Gender": "Male",
         }
         my_alg = RandomForestClassifier()
         response = my_alg.compute_prediction(input_data)
         self.assertEqual("OK", response["status"])
         self.assertIn("label", response)
-        self.assertEqual("<=50K", response["label"])
+        self.assertEqual("Low", response["label"])
 
     def test_registry(self):
         registry = MLRegistry()

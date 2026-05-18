@@ -19,15 +19,13 @@ class RandomForestClassifier:
         # fill missing values
         input_data = input_data.fillna(self.values_fill_missing)
 
+        # encode categorical columns (13 columns for Student dataset)
         for column in [
-            "workclass",
-            "education",
-            "marital-status",
-            "occupation",
-            "relationship",
-            "race",
-            "sex",
-            "native-country",
+            "Parental_Involvement", "Access_to_Resources",
+            "Extracurricular_Activities", "Motivation_Level",
+            "Internet_Access", "Family_Income", "Teacher_Quality",
+            "School_Type", "Peer_Influence", "Learning_Disabilities",
+            "Parental_Education_Level", "Distance_from_Home", "Gender",
         ]:
             input_data[column] = self.encoders[column].transform(input_data[column])
 
@@ -37,10 +35,11 @@ class RandomForestClassifier:
         return self.model.predict_proba(input_data)
 
     def postprocessing(self, input_data):
-        label = "<=50K"
-        if input_data[1] > 0.5:
-            label = ">50K"
-        return {"probability": float(input_data[1]), "label": label, "status": "OK"}
+        # index [0] = probability of 'High' (model classes_ = ['High', 'Low'])
+        label = "Low"
+        if input_data[0] > 0.5:
+            label = "High"
+        return {"probability": float(input_data[0]), "label": label, "status": "OK"}
 
     def compute_prediction(self, input_data):
         try:
