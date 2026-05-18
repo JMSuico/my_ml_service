@@ -4,21 +4,47 @@ import json
 BASE = "http://127.0.0.1:8001/api/v1"
 
 SAMPLE_LOW = {
-    "age": 37, "workclass": "Private", "fnlwgt": 34146,
-    "education": "HS-grad", "education-num": 9,
-    "marital-status": "Married-civ-spouse", "occupation": "Craft-repair",
-    "relationship": "Husband", "race": "White", "sex": "Male",
-    "capital-gain": 0, "capital-loss": 0, "hours-per-week": 68,
-    "native-country": "United-States"
+    "Hours_Studied": 8,
+    "Attendance": 62,
+    "Parental_Involvement": "Low",
+    "Access_to_Resources": "Low",
+    "Extracurricular_Activities": "No",
+    "Sleep_Hours": 5,
+    "Previous_Scores": 55,
+    "Motivation_Level": "Low",
+    "Internet_Access": "No",
+    "Tutoring_Sessions": 0,
+    "Family_Income": "Low",
+    "Teacher_Quality": "Low",
+    "School_Type": "Public",
+    "Peer_Influence": "Negative",
+    "Physical_Activity": 1,
+    "Learning_Disabilities": "Yes",
+    "Parental_Education_Level": "High School",
+    "Distance_from_Home": "Far",
+    "Gender": "Male"
 }
 
 SAMPLE_HIGH = {
-    "age": 52, "workclass": "Self-emp-not-inc", "fnlwgt": 209642,
-    "education": "HS-grad", "education-num": 9,
-    "marital-status": "Married-civ-spouse", "occupation": "Exec-managerial",
-    "relationship": "Husband", "race": "White", "sex": "Male",
-    "capital-gain": 0, "capital-loss": 0, "hours-per-week": 45,
-    "native-country": "United-States"
+    "Hours_Studied": 35,
+    "Attendance": 98,
+    "Parental_Involvement": "High",
+    "Access_to_Resources": "High",
+    "Extracurricular_Activities": "Yes",
+    "Sleep_Hours": 7,
+    "Previous_Scores": 95,
+    "Motivation_Level": "High",
+    "Internet_Access": "Yes",
+    "Tutoring_Sessions": 3,
+    "Family_Income": "High",
+    "Teacher_Quality": "High",
+    "School_Type": "Private",
+    "Peer_Influence": "Positive",
+    "Physical_Activity": 4,
+    "Learning_Disabilities": "No",
+    "Parental_Education_Level": "Postgraduate",
+    "Distance_from_Home": "Near",
+    "Gender": "Female"
 }
 
 
@@ -50,12 +76,12 @@ def put(url, data):
 
 
 print("=" * 60)
-print("TEST 4: Predict (Random Forest - production) <=50K person")
+print("TEST 4: Predict (Random Forest - production) Low student")
 print("=" * 60)
 r = post(f"{BASE}/income_classifier/predict", SAMPLE_LOW)
 print(json.dumps(r, indent=2))
 assert r["status"] == "OK", "Expected OK"
-assert r["label"] == "<=50K", f"Expected <=50K, got {r['label']}"
+assert r["label"] == "Low", f"Expected Low, got {r['label']}"
 print("PASS")
 
 print()
@@ -69,7 +95,7 @@ print("PASS")
 
 print()
 print("=" * 60)
-print("TEST 6: Predict high earner >50K person")
+print("TEST 6: Predict High-performing student")
 print("=" * 60)
 r = post(f"{BASE}/income_classifier/predict", SAMPLE_HIGH)
 print(json.dumps(r, indent=2))
@@ -82,7 +108,7 @@ print("=" * 60)
 print("TEST 7: Create A/B Test")
 print("=" * 60)
 ab = post(f"{BASE}/abtests", {
-    "title": "Random Forest vs Extra Trees",
+    "title": "Random Forest vs Extra Trees - Student Performance",
     "created_by": "tester",
     "parent_mlalgorithm_1": 1,
     "parent_mlalgorithm_2": 2
@@ -108,9 +134,8 @@ print("TEST 9: Run 10 A/B test predictions with feedback")
 print("=" * 60)
 for i in range(10):
     r = post(f"{BASE}/income_classifier/predict?status=ab_testing", SAMPLE_LOW)
-    feedback = "<=50K"
+    feedback = "Low"
     put(f"{BASE}/mlrequests/{r['request_id']}", {"feedback": feedback})
-    alg = "RF" if r.get("request_id", 0) % 2 == 1 else "ET"
     print(f"  Request {i+1}: request_id={r['request_id']}, label={r['label']}, feedback={feedback}")
 print("PASS")
 
